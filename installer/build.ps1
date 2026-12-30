@@ -40,7 +40,21 @@ Add-Signature $exe
 $details = (Get-Item $exe).VersionInfo
 $version = $details.ProductVersion
 $setup = Join-Path $Output "YoutubeToMP3-Setup-$version.exe"
-& $nsis /V2 /INPUTCHARSET UTF8 "/DVERSION=$version" "/DCOPYRIGHT=$($details.LegalCopyright)" "/DSOURCE=$exe" "/DOUTPUT=$setup" (Join-Path $PSScriptRoot 'YoutubeToMP3.nsi')
+
+# The installer says everything in the same languages as the app
+$names = @{ en = 'English'; es = 'Spanish'; fr = 'French'; de = 'German'; pt = 'PortugueseBR'; it = 'Italian'; ru = 'Russian'; zh = 'SimpChinese'; ja = 'Japanese'; ko = 'Korean'; hi = 'Hindi'; ar = 'Arabic' }
+$texts = Join-Path $Output 'texts.nsh'
+# English goes first: it is used when Windows is in a language that isn't here
+Get-ChildItem (Join-Path $root 'Languages\*.json') | Sort-Object { $_.BaseName -ne 'en' }, BaseName | ForEach-Object {
+    $name = $names[$_.BaseName]
+    if (-not $name) { throw "Add the NSIS name of the language '$($_.BaseName)' to build.ps1." }
+    $words = Get-Content $_.FullName -Raw -Encoding UTF8 | ConvertFrom-Json
+    "!insertmacro MUI_LANGUAGE `"$name`""
+    foreach ($key in 'Description', 'Version', 'SetupTitle', 'SetupDoneTitle', 'SetupDoneText', 'SetupOpen', 'SetupDesktop', 'SetupStillOpen') {
+        "LangString $key `${LANG_$name} `"$($words.$key.Replace('{0}', $version).Replace('"', '$\"'))`""
+    }
+} | Out-File $texts -Encoding utf8
+& $nsis /V2 /INPUTCHARSET UTF8 "/DVERSION=$version" "/DCOPYRIGHT=$($details.LegalCopyright)" "/DSOURCE=$exe" "/DOUTPUT=$setup" "/DTEXTS=$texts" (Join-Path $PSScriptRoot 'YoutubeToMP3.nsi')
 if ($LASTEXITCODE) { throw 'The installer did not build.' }
 Add-Signature $setup
 

@@ -1,5 +1,7 @@
 ; Installs YouTube to MP3 for the current user, without asking for administrator rights.
-; Built by build.ps1, which passes in VERSION, SOURCE and OUTPUT.
+; Built by build.ps1, which passes in VERSION, SOURCE, OUTPUT and TEXTS.
+; TEXTS holds every $(Name) below in every language, made from the Languages folder.
+; Windows' own language picks which one is used.
 Unicode true
 !include "MUI2.nsh"
 !include "FileFunc.nsh"
@@ -8,6 +10,7 @@ Unicode true
 !define NAME "YouTube to MP3"
 !define COMPANY "Smoky Mountain Software"
 !define PAGE "https://github.com/PackJC/YoutubeToMP3"
+!define WEBSITE "https://www.smokymountainsoftware.com"
 !define EXE "YoutubeToMP3.exe"
 !define UNINSTALL "Software\Microsoft\Windows\CurrentVersion\Uninstall\YoutubeToMP3"
 
@@ -29,21 +32,24 @@ VIAddVersionKey "LegalCopyright" "${COPYRIGHT}"
 
 !define MUI_ICON "..\icon.ico"
 !define MUI_UNICON "..\icon.ico"
-!define MUI_WELCOMEPAGE_TITLE "Install ${NAME}"
-!define MUI_WELCOMEPAGE_TEXT "Saves the sound from YouTube videos and playlists as MP3, M4A, OGG or WAV files.$\r$\n$\r$\nVersion ${VERSION}, made by ${COMPANY}."
-!define MUI_FINISHPAGE_TITLE "${NAME} is installed"
-!define MUI_FINISHPAGE_TEXT "You'll find it in the Start menu."
+!define MUI_WELCOMEFINISHPAGE_BITMAP "side.bmp"
+!define MUI_WELCOMEPAGE_TITLE "$(SetupTitle)"
+!define MUI_WELCOMEPAGE_TEXT "$(Description)$\r$\n$\r$\n$(Version)$\r$\n${COMPANY}"
+!define MUI_FINISHPAGE_TITLE "$(SetupDoneTitle)"
+!define MUI_FINISHPAGE_TEXT "$(SetupDoneText)"
 !define MUI_FINISHPAGE_RUN "$INSTDIR\${EXE}"
-!define MUI_FINISHPAGE_RUN_TEXT "Open it now"
+!define MUI_FINISHPAGE_RUN_TEXT "$(SetupOpen)"
 !define MUI_FINISHPAGE_SHOWREADME ""
-!define MUI_FINISHPAGE_SHOWREADME_TEXT "Put a shortcut on the desktop"
+!define MUI_FINISHPAGE_SHOWREADME_TEXT "$(SetupDesktop)"
 !define MUI_FINISHPAGE_SHOWREADME_FUNCTION DesktopShortcut
+!define MUI_FINISHPAGE_LINK "smokymountainsoftware.com"
+!define MUI_FINISHPAGE_LINK_LOCATION "${WEBSITE}"
 !insertmacro MUI_PAGE_WELCOME
 !insertmacro MUI_PAGE_INSTFILES
 !insertmacro MUI_PAGE_FINISH
 !insertmacro MUI_UNPAGE_CONFIRM
 !insertmacro MUI_UNPAGE_INSTFILES
-!insertmacro MUI_LANGUAGE "English"
+!include "${TEXTS}"
 
 ; Waits until the app is closed: its file can't be replaced or removed while it is open
 !macro WaitUntilClosed
@@ -53,7 +59,7 @@ VIAddVersionKey "LegalCopyright" "${COPYRIGHT}"
       ${ExitDo}
     ${EndIf}
     System::Call 'kernel32::CloseHandle(p R0)'
-    MessageBox MB_RETRYCANCEL|MB_ICONEXCLAMATION "${NAME} is still open. Close it, then choose Retry." /SD IDCANCEL IDRETRY +3
+    MessageBox MB_RETRYCANCEL|MB_ICONEXCLAMATION "$(SetupStillOpen)" /SD IDCANCEL IDRETRY +3
       SetErrorLevel 1
       Quit
   ${Loop}
@@ -76,7 +82,7 @@ Section
   File "/oname=${EXE}" "${SOURCE}"
   File "/oname=LICENSE.txt" "..\LICENSE"
   WriteUninstaller "$INSTDIR\Uninstall.exe"
-  CreateShortcut "$SMPROGRAMS\${NAME}.lnk" "$INSTDIR\${EXE}" "" "" "" "" "" "Saves the sound from YouTube videos"
+  CreateShortcut "$SMPROGRAMS\${NAME}.lnk" "$INSTDIR\${EXE}" "" "" "" "" "" "$(Description)"
 
   ; What Windows shows in Settings > Apps and in the Control Panel
   WriteRegStr HKCU "${UNINSTALL}" "DisplayName" "${NAME}"
@@ -85,7 +91,7 @@ Section
   WriteRegStr HKCU "${UNINSTALL}" "DisplayIcon" "$INSTDIR\${EXE},0"
   WriteRegStr HKCU "${UNINSTALL}" "InstallLocation" "$INSTDIR"
   WriteRegStr HKCU "${UNINSTALL}" "Comments" "Saves the sound from YouTube videos and playlists"
-  WriteRegStr HKCU "${UNINSTALL}" "URLInfoAbout" "${PAGE}"
+  WriteRegStr HKCU "${UNINSTALL}" "URLInfoAbout" "${WEBSITE}"
   WriteRegStr HKCU "${UNINSTALL}" "URLUpdateInfo" "${PAGE}/releases"
   WriteRegStr HKCU "${UNINSTALL}" "HelpLink" "${PAGE}/issues"
   WriteRegStr HKCU "${UNINSTALL}" "UninstallString" '"$INSTDIR\Uninstall.exe"'

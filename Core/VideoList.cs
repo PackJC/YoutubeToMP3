@@ -17,7 +17,7 @@ public sealed class VideoList : INotifyPropertyChanged
     private CancellationTokenSource? run;
     private CancellationTokenSource? currentDownload;
     private VideoItem? current;
-    private string? notice;
+    private Func<string>? notice; // not the text itself, so that it follows the language
     private string? offeredPlaylist;
 
     public VideoList(IYouTube youtube, Saver saver, Settings settings)
@@ -70,10 +70,10 @@ public sealed class VideoList : INotifyPropertyChanged
 
     public string MainText => MainAction switch
     {
-        MainAction.Stop => IsStopping ? "Stopping…" : "Stop",
-        MainAction.TryAgain => "Try again",
-        MainAction.OpenFolder => "Open folder",
-        _ => "Download all",
+        MainAction.Stop => Texts.Of(IsStopping ? "Stopping" : "Stop"),
+        MainAction.TryAgain => Texts.Of("TryAgain"),
+        MainAction.OpenFolder => Texts.Of("OpenFolder"),
+        _ => Texts.Of("DownloadAll"),
     };
 
     public bool CanDoMainAction => MainAction switch
@@ -87,17 +87,21 @@ public sealed class VideoList : INotifyPropertyChanged
     {
         get
         {
-            if (notice is not null) return notice;
+            if (notice is not null) return notice();
             int saved = Count(VideoState.Saved), failed = Count(VideoState.Failed);
-            if (IsRunning) return $"Downloading {Math.Min(saved + failed + 1, Items.Count)} of {Items.Count}";
-            if (addingPlaylists.Count > 0) return "Reading the playlist…";
-            if (Items.Count == 0) return "Nothing added yet";
-            if (saved == Items.Count) return saved == 1 ? $"Saved to {FolderName}" : $"All {saved} saved to {FolderName}";
-            if (saved + failed == Items.Count) return saved == 0 ? $"{failed} didn't work" : $"{saved} saved, {failed} didn't work";
-            var total = Items.Count == 1 ? "1 video" : $"{Items.Count} videos";
-            return saved > 0 ? $"{total}, {saved} saved" : total;
+            if (IsRunning) return Texts.Of("DownloadingCount", Math.Min(saved + failed + 1, Items.Count), Items.Count);
+            if (addingPlaylists.Count > 0) return Texts.Of("ReadingPlaylist");
+            if (Items.Count == 0) return Texts.Of("NothingYet");
+            if (saved == Items.Count) return saved == 1 ? Texts.Of("SavedOne", FolderName) : Texts.Of("SavedAll", saved, FolderName);
+            if (saved + failed == Items.Count) return saved == 0 ? Texts.Of("FailedCount", failed) : Texts.Of("SavedAndFailed", saved, failed);
+            if (saved > 0) return Texts.Of("VideosSaved", Items.Count, saved);
+            return Items.Count == 1 ? Texts.Of("OneVideo") : Texts.Of("VideoCount", Items.Count);
         }
     }
+
+    public string ShownFolderName => Texts.Now.Keep(FolderName);
+    public double SavedPart => Items.Count == 0 ? 0 : (double)Count(VideoState.Saved) / Items.Count;
+    public string SavedText => Texts.Of("SavedOf", Count(VideoState.Saved), Items.Count);
 
     /// <summary>Adds every YouTube link in the text. Returns false when there was none.</summary>
     public bool Add(string? text)
@@ -105,14 +109,14 @@ public sealed class VideoList : INotifyPropertyChanged
         var found = Links.Find(text);
         if (found.IsEmpty)
         {
-            Say(string.IsNullOrWhiteSpace(text) ? "Paste a YouTube link first" : "That isn't a YouTube video or playlist link");
+            Say(string.IsNullOrWhiteSpace(text) ? "PasteFirst" : "NotALink");
             return false;
         }
 
         var added = found.VideoIds.Count(AddVideo);
         offeredPlaylist = found.PlaylistOfVideo;
-        Say(offeredPlaylist is not null ? "This video is part of a playlist."
-            : added == 0 && found.PlaylistIds.Count == 0 ? "Already in the list"
+        Say(offeredPlaylist is not null ? "PartOfPlaylist"
+            : added == 0 && found.PlaylistIds.Count == 0 ? "AlreadyAdded"
             : null);
         foreach (var playlist in found.PlaylistIds) _ = AddPlaylistAsync(playlist);
         return true;
@@ -122,7 +126,7 @@ public sealed class VideoList : INotifyPropertyChanged
     {
         if (offeredPlaylist is not { } playlist) return;
         offeredPlaylist = null;
-        Say(null);
+        Say((string?)null);
         _ = AddPlaylistAsync(playlist);
     }
 
@@ -130,7 +134,7 @@ public sealed class VideoList : INotifyPropertyChanged
     {
         Items.Remove(item);
         if (ReferenceEquals(item, current)) currentDownload?.Cancel();
-        Say(null);
+        Say((string?)null);
     }
 
     public void Clear()
@@ -149,7 +153,7 @@ public sealed class VideoList : INotifyPropertyChanged
     {
         Settings.Folder = folder;
         Settings.Save();
-        Say(null);
+        Say((string?)null);
     }
 
     public void Stop()
@@ -166,7 +170,7 @@ public sealed class VideoList : INotifyPropertyChanged
         var options = new SaveOptions(Settings.FileType, Settings.Folder, AddCover);
         using var stop = run = CancellationTokenSource.CreateLinkedTokenSource(life);
         offeredPlaylist = null;
-        Say(null);
+        Say((string?)null);
 
         foreach (var item in Items.Where(i => i.State == VideoState.Failed).ToList())
         {
@@ -271,7 +275,7 @@ public sealed class VideoList : INotifyPropertyChanged
         Refresh();
         var ct = listLife.Token;
         var found = 0;
-        string? message = null;
+        Func<string>? message = null;
         try
         {
             await foreach (var video in youtube.GetPlaylistAsync(id, ct))
@@ -283,24 +287,34 @@ public sealed class VideoList : INotifyPropertyChanged
                 item.Wait();
                 Items.Add(item);
             }
-            if (found == 0) message = "That playlist is empty";
+            if (found == 0) message = () => Texts.Of("PlaylistEmpty");
         }
         catch (Exception) when (ct.IsCancellationRequested)
         {
         }
         catch (Exception ex)
         {
-            message = Problem.From(ex).Long;
+            message = () => Problem.From(ex).Long;
         }
         addingPlaylists.Remove(id);
         if (message is not null && !ct.IsCancellationRequested) Say(message);
         else Refresh();
     }
 
-    public void Say(string? message)
+    /// <summary>Shows a text at the bottom of the window until something else happens.</summary>
+    public void Say(string? key) => Say(key is null ? null : () => Texts.Of(key));
+
+    private void Say(Func<string>? message)
     {
         notice = message;
         if (message is null) offeredPlaylist = null;
+        Refresh();
+    }
+
+    /// <summary>Shows everything again, for when the language was changed.</summary>
+    public void ShowAgain()
+    {
+        foreach (var item in Items) item.ShowAgain();
         Refresh();
     }
 

@@ -29,6 +29,16 @@ Run `YoutubeToMP3-Setup-2.0.0.exe`. It installs for you alone, so it doesn't ask
 
 Only download what you have the right to.
 
+## Languages
+
+English, Arabic, Chinese (Simplified), French, German, Hindi, Italian, Japanese, Korean, Portuguese (Brazil), Russian and Spanish. The app starts in the language of Windows, and you can pick another one at the bottom left.
+
+Every language is one file in [Languages](Languages). To fix a translation, change that file. To add a language, copy `en.json`, name it after the language's two-letter code and add the code to `installer/build.ps1`. The translations haven't been checked by native speakers yet, so corrections are welcome.
+
+## Accessibility
+
+The app is made to follow WCAG 2.2 AA. Everything works with the keyboard and has a name for screen readers, text stands out enough in light and dark, and it follows the text size and contrast themes set in Windows.
+
 ## Building it
 
 You need the [.NET 10 SDK](https://dotnet.microsoft.com/download) or a newer one.
@@ -51,6 +61,10 @@ It ends up in `bin\installer`. Add `-Certificate <thumbprint>` to sign it with a
 ## Built with
 
 [YoutubeExplode](https://github.com/Tyrrrz/YoutubeExplode), [FFmpeg](https://ffmpeg.org) through [MediaToolkit](https://github.com/AydinAdn/MediaToolkit), and [TagLib#](https://github.com/mono/taglib-sharp).
+
+## Made by
+
+[Smoky Mountain Software](https://www.smokymountainsoftware.com)
 
 ## License
 

@@ -18,8 +18,10 @@ public sealed class VideoItem(string id) : INotifyPropertyChanged
 
     public string Id { get; } = id;
     public Uri Thumbnail { get; init; } = YouTube.ThumbnailOf(id);
-    public string Title => info?.Title ?? (State == VideoState.Failed ? "youtu.be/" + Id : "Getting the title…");
-    public string RemoveName => "Remove " + Title;
+    public string Title => info?.Title ?? (State == VideoState.Failed ? "youtu.be/" + Id : Texts.Of("GettingTitle"));
+    /// <summary>The title as the window should show it.</summary>
+    public string ShownTitle => Texts.Now.Keep(Title);
+    public string RemoveName => Texts.Of("RemoveVideo", Title);
     public string? Problem => problem?.Long;
     public string? File { get; private set; }
 
@@ -30,13 +32,13 @@ public sealed class VideoItem(string id) : INotifyPropertyChanged
     public VideoInfo? Info
     {
         get => info;
-        set { info = value; Changed(); Changed(nameof(Title)); Changed(nameof(RemoveName)); Changed(nameof(Length)); }
+        set { info = value; Changed(); Changed(nameof(Title)); Changed(nameof(ShownTitle)); Changed(nameof(RemoveName)); Changed(nameof(Length)); }
     }
 
     public VideoState State
     {
         get => state;
-        private set { state = value; Changed(); Changed(nameof(StatusText)); Changed(nameof(CanRemove)); Changed(nameof(Title)); Changed(nameof(RemoveName)); Changed(nameof(Problem)); }
+        private set { state = value; Changed(); Changed(nameof(StatusText)); Changed(nameof(CanRemove)); Changed(nameof(Title)); Changed(nameof(ShownTitle)); Changed(nameof(RemoveName)); Changed(nameof(Problem)); }
     }
 
     /// <summary>From 0 to 1.</summary>
@@ -50,12 +52,12 @@ public sealed class VideoItem(string id) : INotifyPropertyChanged
 
     public string StatusText => State switch
     {
-        VideoState.Loading => "Loading",
-        VideoState.Waiting => "Waiting",
+        VideoState.Loading => Texts.Of("Loading"),
+        VideoState.Waiting => Texts.Of("Waiting"),
         VideoState.Downloading => $"{Math.Floor(Progress * 100):0}%",
-        VideoState.Converting => "Almost done",
-        VideoState.Saved => "Saved",
-        _ => problem?.Short ?? "Didn't work",
+        VideoState.Converting => Texts.Of("AlmostDone"),
+        VideoState.Saved => Texts.Of("Saved"),
+        _ => problem?.Short ?? Texts.Of("FailedShort"),
     };
 
     public void Load() { problem = null; State = VideoState.Loading; }
@@ -78,6 +80,9 @@ public sealed class VideoItem(string id) : INotifyPropertyChanged
         if (files.TryGetValue(type, out var file)) Save(type, file);
         else if (State == VideoState.Saved) Wait();
     }
+
+    /// <summary>Shows everything again, for when the language was changed.</summary>
+    public void ShowAgain() => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(null));
 
     private void Changed([CallerMemberName] string? name = null) => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
 }

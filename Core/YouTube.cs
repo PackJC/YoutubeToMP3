@@ -51,7 +51,7 @@ public sealed class YouTube : IYouTube
         RetryWhenBlockedAsync(async youtube =>
         {
             var manifest = await youtube.Videos.Streams.GetManifestAsync(videoId, ct);
-            var sound = Choose(manifest, preferAac) ?? throw new InvalidDataException("YouTube has no sound for this video.");
+            var sound = Choose(manifest, preferAac) ?? throw new InvalidDataException(Texts.Of("NoSound"));
             var path = Path.Combine(folder, "sound." + sound.Container.Name);
             await youtube.Videos.Streams.DownloadAsync(sound, path, progress, ct);
             return new DownloadedSound(path, sound.Container == Container.Mp4);

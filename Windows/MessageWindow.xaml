@@ -2,13 +2,33 @@
                  xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                  xmlns:local="clr-namespace:YoutubeToMP3.Windows"
-                 Width="420" SizeToContent="Height" ResizeMode="NoResize" ShowInTaskbar="False" WindowStartupLocation="CenterOwner">
-    <StackPanel Margin="28,30,28,24">
-        <TextBlock x:Name="Heading" FontFamily="Segoe UI Variable Display, Segoe UI" FontSize="20" FontWeight="Bold" TextWrapping="Wrap" />
-        <TextBlock x:Name="Body" Margin="0,8,0,24" LineHeight="21" TextWrapping="Wrap" Foreground="{DynamicResource Quiet}" />
-        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-            <Button x:Name="No" Style="{StaticResource LineButton}" IsCancel="True" />
+                 Width="440" SizeToContent="Height" ResizeMode="NoResize" ShowInTaskbar="False" WindowStartupLocation="CenterOwner">
+    <Grid>
+        <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
+        <Border Background="{DynamicResource Side}" BorderBrush="{DynamicResource SideLine}" BorderThickness="0,0,0,1" Padding="28,26,28,26">
+            <StackPanel>
+                <TextBlock x:Name="Heading" Margin="0,0,32,0" FontFamily="{DynamicResource TitleFont}" FontSize="20" FontWeight="Bold" TextWrapping="Wrap" AutomationProperties.HeadingLevel="Level1" />
+                <TextBlock x:Name="Body" Margin="0,10,0,0" LineHeight="21" TextWrapping="Wrap" />
+                <!-- Only while videos are downloading -->
+                <StackPanel x:Name="Progress" Margin="0,20,0,0" Visibility="Collapsed">
+                    <ProgressBar Height="6" Maximum="1" Value="{Binding SavedPart, Mode=OneWay}" AutomationProperties.Name="{Binding SavedText}">
+                        <ProgressBar.Template>
+                            <ControlTemplate TargetType="ProgressBar">
+                                <Grid>
+                                    <Border x:Name="PART_Track" CornerRadius="3" Background="{DynamicResource Ring}" />
+                                    <Border x:Name="PART_Indicator" HorizontalAlignment="Left" CornerRadius="3" Background="{DynamicResource Bar}" />
+                                </Grid>
+                            </ControlTemplate>
+                        </ProgressBar.Template>
+                    </ProgressBar>
+                    <TextBlock Text="{Binding SavedText}" Margin="0,8,0,0" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource Quiet}" />
+                </StackPanel>
+            </StackPanel>
+        </Border>
+        <Button HorizontalAlignment="Right" VerticalAlignment="Top" Style="{StaticResource CloseButton}" Click="CloseClick" AutomationProperties.Name="{local:Text Close}"><Path Style="{StaticResource Icon}" Data="{StaticResource IconClose}" /></Button>
+        <StackPanel x:Name="Buttons" Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Right" Margin="28,20,28,22">
+            <Button x:Name="No" Style="{StaticResource LineButton}" Margin="10,0,0,0" IsCancel="True" />
             <Button x:Name="Yes" Style="{StaticResource StrongButton}" Height="44" Margin="10,0,0,0" IsDefault="True" Click="YesClick" />
         </StackPanel>
-    </StackPanel>
+    </Grid>
 </local:AppWindow>

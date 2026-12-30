@@ -27,6 +27,11 @@
     <Resource Include="icon.ico" />
     <Resource Include="Images\icon.png" />
     <Resource Include="Images\smoky-mountain-software.png" />
+    <Resource Include="Images\smoky-mountain-software-dark.png" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="Languages\*.json" LogicalName="Languages/%(Filename)%(Extension)" WithCulture="false" />
   </ItemGroup>
 
   <ItemGroup>

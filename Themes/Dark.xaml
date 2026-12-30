@@ -1,11 +1,12 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <SolidColorBrush x:Key="Ground" Color="#17181B" />
     <SolidColorBrush x:Key="Side" Color="#1F2125" />
+    <SolidColorBrush x:Key="SideLine" Color="Transparent" />
     <SolidColorBrush x:Key="Ink" Color="#F1F2F4" />
     <SolidColorBrush x:Key="Quiet" Color="#ADB2BB" />
     <SolidColorBrush x:Key="Ring" Color="#454952" />
     <SolidColorBrush x:Key="Picked" Color="#2B2E34" />
-    <SolidColorBrush x:Key="FieldLine" Color="#6F7580" />
+    <SolidColorBrush x:Key="FieldLine" Color="#858B96" />
     <SolidColorBrush x:Key="Bar" Color="#6CB0FF" />
     <SolidColorBrush x:Key="BarTrack" Color="#99000000" />
     <SolidColorBrush x:Key="Link" Color="#8CC1FF" />
@@ -18,5 +19,4 @@
     <SolidColorBrush x:Key="OnStrong" Color="#17181B" />
     <SolidColorBrush x:Key="Empty" Color="#2B2E34" />
     <SolidColorBrush x:Key="SwitchOff" Color="#7C828D" />
-    <SolidColorBrush x:Key="Brand" Color="#F1F2F4" />
 </ResourceDictionary>

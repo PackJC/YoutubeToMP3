@@ -14,6 +14,8 @@ public sealed class Settings
     public string Folder { get; set; } = Environment.GetFolderPath(Environment.SpecialFolder.MyMusic);
     public bool AddCover { get; set; } = true;
     public bool Dark { get; set; } = WindowsUsesDark();
+    /// <summary>Null follows Windows.</summary>
+    public string? Language { get; set; }
     public double Width { get; set; } = 900;
     public double Height { get; set; } = 600;
 
@@ -36,6 +38,7 @@ public sealed class Settings
                     Folder = string.IsNullOrWhiteSpace(saved.Folder) ? new Settings().Folder : saved.Folder,
                     AddCover = saved.AddCover,
                     Dark = saved.Dark,
+                    Language = saved.Language,
                     Width = double.IsFinite(saved.Width) ? saved.Width : 900,
                     Height = double.IsFinite(saved.Height) ? saved.Height : 600,
                 };
