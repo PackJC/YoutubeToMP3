@@ -19,8 +19,10 @@ public sealed class VideoItem(string id) : INotifyPropertyChanged
     public string Id { get; } = id;
     public Uri Thumbnail { get; init; } = YouTube.ThumbnailOf(id);
     public string Title => info?.Title ?? (State == VideoState.Failed ? "youtu.be/" + Id : Texts.Of("GettingTitle"));
+
     /// <summary>The title as the window should show it.</summary>
     public string ShownTitle => Texts.Now.Keep(Title);
+
     public string RemoveName => Texts.Of("RemoveVideo", Title);
     public string? Problem => problem?.Long;
     public string? File { get; private set; }

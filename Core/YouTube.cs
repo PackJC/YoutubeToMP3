@@ -76,7 +76,7 @@ public sealed class YouTube : IYouTube
         return null;
     }
 
-    private static IStreamInfo? Choose(StreamManifest manifest, bool preferAac)
+    private static AudioOnlyStreamInfo? Choose(StreamManifest manifest, bool preferAac)
     {
         var all = manifest.GetAudioOnlyStreams().ToList();
         // Dubbed videos carry one sound per language: stay with the original

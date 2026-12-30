@@ -14,7 +14,13 @@
             <StackPanel>
                 <local:PictureFrame>
                     <Grid Background="{DynamicResource Empty}">
-                        <Image x:Name="Picture" AutomationProperties.Name="{Binding Title}" Source="{Binding Thumbnail}" Stretch="UniformToFill" HorizontalAlignment="Center" VerticalAlignment="Center" RenderOptions.BitmapScalingMode="HighQuality" />
+                        <Image AutomationProperties.Name="{Binding Title}" Stretch="UniformToFill" HorizontalAlignment="Center" VerticalAlignment="Center" RenderOptions.BitmapScalingMode="HighQuality">
+                            <Image.Style>
+                                <Style TargetType="Image">
+                                    <Style.Triggers><Trigger Property="local:CardPanel.IsNear" Value="True"><Setter Property="Source" Value="{Binding Thumbnail}" /></Trigger></Style.Triggers>
+                                </Style>
+                            </Image.Style>
+                        </Image>
                         <Border x:Name="LengthTag" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="6" Padding="6,1" CornerRadius="4" Background="#E614161A">
                             <TextBlock Text="{Binding Length}" FontSize="12" Foreground="White" />
                         </Border>
@@ -28,7 +34,7 @@
                                 </ControlTemplate>
                             </ProgressBar.Template>
                         </ProgressBar>
-                        <Button x:Name="RemoveIt" Style="{StaticResource RemoveButton}" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="6"
+                        <Button x:Name="RemoveButton" Style="{StaticResource RemoveButton}" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="6"
                                 Click="RemoveClick" ToolTip="{local:Text Remove}" AutomationProperties.Name="{Binding RemoveName}"
                                 Visibility="{Binding CanRemove, Converter={StaticResource ShowIf}}" />
                     </Grid>
@@ -42,7 +48,7 @@
                     <TextBlock x:Name="Status" Text="{Binding StatusText}" FontSize="13" Foreground="{DynamicResource Quiet}" TextTrimming="CharacterEllipsis" />
                 </DockPanel>
                 <!-- A button, so that the explanation can also be reached with the keyboard -->
-                <Button x:Name="Why" Style="{StaticResource LinkButton}" Margin="-4,-1,0,-3" FontSize="13" Foreground="{DynamicResource Bad}" HorizontalAlignment="Left" Visibility="Collapsed"
+                <Button x:Name="WhyButton" Style="{StaticResource LinkButton}" Margin="-4,-1,0,-3" FontSize="13" Foreground="{DynamicResource Bad}" HorizontalAlignment="Left" Visibility="Collapsed"
                         Click="WhyClick" ToolTip="{Binding Problem}" AutomationProperties.Name="{Binding StatusText}" AutomationProperties.HelpText="{Binding Problem}">
                     <TextBlock Text="{Binding StatusText}" TextDecorations="Underline" TextTrimming="CharacterEllipsis" />
                 </Button>
@@ -68,7 +74,7 @@
                 </DataTrigger>
                 <DataTrigger Binding="{Binding State}" Value="Failed">
                     <Setter TargetName="StatusRow" Property="Visibility" Value="Collapsed" />
-                    <Setter TargetName="Why" Property="Visibility" Value="Visible" />
+                    <Setter TargetName="WhyButton" Property="Visibility" Value="Visible" />
                 </DataTrigger>
             </DataTemplate.Triggers>
         </DataTemplate>
@@ -120,26 +126,26 @@
                     </Button>
                 </StackPanel>
                 <ScrollViewer Style="{StaticResource SideScroller}" Focusable="False" VerticalScrollBarVisibility="Auto" KeyboardNavigation.TabNavigation="Local" KeyboardNavigation.TabIndex="1">
-                <StackPanel>
-                    <TextBlock Text="{local:Text FileType}" Margin="12,6,0,6" FontSize="13" AutomationProperties.HeadingLevel="Level2" FontWeight="SemiBold" Foreground="{DynamicResource Quiet}" />
-                    <StackPanel IsEnabled="{Binding CanChangeSettings}">
-                        <RadioButton Style="{StaticResource TypeButton}" Content="MP3" Tag="{local:Text Mp3Note}" IsChecked="{Binding FileType, Converter={StaticResource IsChosen}, ConverterParameter={x:Static core:FileType.Mp3}}" />
-                        <RadioButton Style="{StaticResource TypeButton}" Content="M4A" Tag="{local:Text M4aNote}" IsChecked="{Binding FileType, Converter={StaticResource IsChosen}, ConverterParameter={x:Static core:FileType.M4a}}" />
-                        <RadioButton Style="{StaticResource TypeButton}" Content="OGG" Tag="{local:Text OggNote}" IsChecked="{Binding FileType, Converter={StaticResource IsChosen}, ConverterParameter={x:Static core:FileType.Ogg}}" />
-                        <RadioButton Style="{StaticResource TypeButton}" Content="WAV" Tag="{local:Text WavNote}" IsChecked="{Binding FileType, Converter={StaticResource IsChosen}, ConverterParameter={x:Static core:FileType.Wav}}" />
+                    <StackPanel>
+                        <TextBlock Text="{local:Text FileType}" Margin="12,6,0,6" FontSize="13" AutomationProperties.HeadingLevel="Level2" FontWeight="SemiBold" Foreground="{DynamicResource Quiet}" />
+                        <StackPanel IsEnabled="{Binding CanChangeSettings}">
+                            <RadioButton Style="{StaticResource TypeButton}" Content="MP3" Tag="{local:Text Mp3Note}" IsChecked="{Binding FileType, Converter={StaticResource IsChosen}, ConverterParameter={x:Static core:FileType.Mp3}}" />
+                            <RadioButton Style="{StaticResource TypeButton}" Content="M4A" Tag="{local:Text M4aNote}" IsChecked="{Binding FileType, Converter={StaticResource IsChosen}, ConverterParameter={x:Static core:FileType.M4a}}" />
+                            <RadioButton Style="{StaticResource TypeButton}" Content="OGG" Tag="{local:Text OggNote}" IsChecked="{Binding FileType, Converter={StaticResource IsChosen}, ConverterParameter={x:Static core:FileType.Ogg}}" />
+                            <RadioButton Style="{StaticResource TypeButton}" Content="WAV" Tag="{local:Text WavNote}" IsChecked="{Binding FileType, Converter={StaticResource IsChosen}, ConverterParameter={x:Static core:FileType.Wav}}" />
+                        </StackPanel>
+                        <TextBlock Text="{local:Text SaveTo}" Margin="12,14,0,6" FontSize="13" AutomationProperties.HeadingLevel="Level2" FontWeight="SemiBold" Foreground="{DynamicResource Quiet}" />
+                        <Button x:Name="FolderButton" Style="{StaticResource LineButton}" Height="40" Margin="2,0" Padding="12,0" Background="{DynamicResource Picked}"
+                                HorizontalContentAlignment="Stretch" Click="FolderClick" ToolTip="{Binding Folder}" AutomationProperties.Name="{local:Text ChangeFolder}" AutomationProperties.HelpText="{Binding Folder}">
+                            <DockPanel>
+                                <Viewbox Width="17" Height="17"><Path Style="{StaticResource Icon}" Data="{StaticResource IconFolder}" /></Viewbox>
+                                <TextBlock DockPanel.Dock="Right" Text="{local:Text Change}" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource Link}" VerticalAlignment="Center" />
+                                <TextBlock Text="{Binding ShownFolderName}" Margin="10,0" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                            </DockPanel>
+                        </Button>
+                        <CheckBox Style="{StaticResource Switch}" Margin="0,10,0,0" Content="{local:Text AddCover}" IsChecked="{Binding AddCover}" IsEnabled="{Binding CanAddCover}"
+                                  ToolTip="{local:Text AddCoverTip}" AutomationProperties.HelpText="{local:Text AddCoverTip}" />
                     </StackPanel>
-                    <TextBlock Text="{local:Text SaveTo}" Margin="12,14,0,6" FontSize="13" AutomationProperties.HeadingLevel="Level2" FontWeight="SemiBold" Foreground="{DynamicResource Quiet}" />
-                    <Button x:Name="FolderButton" Style="{StaticResource LineButton}" Height="40" Margin="2,0" Padding="12,0" Background="{DynamicResource Picked}"
-                            HorizontalContentAlignment="Stretch" Click="FolderClick" ToolTip="{Binding Folder}" AutomationProperties.Name="{local:Text ChangeFolder}" AutomationProperties.HelpText="{Binding Folder}">
-                        <DockPanel>
-                            <Viewbox Width="17" Height="17"><Path Style="{StaticResource Icon}" Data="{StaticResource IconFolder}" /></Viewbox>
-                            <TextBlock DockPanel.Dock="Right" Text="{local:Text Change}" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource Link}" VerticalAlignment="Center" />
-                            <TextBlock Text="{Binding ShownFolderName}" Margin="10,0" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
-                        </DockPanel>
-                    </Button>
-                    <CheckBox Style="{StaticResource Switch}" Margin="0,10,0,0" Content="{local:Text AddCover}" IsChecked="{Binding AddCover}" IsEnabled="{Binding CanAddCover}"
-                              ToolTip="{local:Text AddCoverTip}" AutomationProperties.HelpText="{local:Text AddCoverTip}" />
-                </StackPanel>
                 </ScrollViewer>
             </DockPanel>
         </Border>
@@ -157,7 +163,7 @@
 
             <!-- Links -->
             <DockPanel Grid.Row="1" Margin="26,0" KeyboardNavigation.TabNavigation="Local" KeyboardNavigation.TabIndex="1">
-                <Button DockPanel.Dock="Right" Style="{StaticResource LineButton}" TabIndex="2" Margin="10,0,0,0" Padding="22,0" FontWeight="SemiBold" Content="{local:Text Add}" Click="AddClick" />
+                <Button x:Name="AddButton" DockPanel.Dock="Right" Style="{StaticResource LineButton}" TabIndex="2" Margin="10,0,0,0" Padding="22,0" FontWeight="SemiBold" Content="{local:Text Add}" Click="AddClick" />
                 <TextBox x:Name="LinkBox" TabIndex="1" Style="{StaticResource LinkBox}" Tag="{local:Text PasteHint}" KeyDown="LinkBoxKeyDown" AutomationProperties.Name="{local:Text LinksName}" />
             </DockPanel>
 
@@ -192,7 +198,7 @@
                         <TextBlock Text="{Binding MainText}" />
                     </StackPanel>
                 </Button>
-                <Button DockPanel.Dock="Right" Style="{StaticResource LineButton}" TabIndex="2" Height="46" Margin="10,0,0,0" Content="{local:Text ClearList}" Click="ClearClick" Visibility="{Binding HasItems, Converter={StaticResource ShowIf}}" />
+                <Button x:Name="ClearButton" DockPanel.Dock="Right" Style="{StaticResource LineButton}" TabIndex="2" Height="46" Margin="10,0,0,0" Content="{local:Text ClearList}" Click="ClearClick" Visibility="{Binding HasItems, Converter={StaticResource ShowIf}}" />
                 <StackPanel VerticalAlignment="Center">
                     <TextBlock x:Name="StatusLine" Text="{Binding StatusText}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite">
                         <TextBlock.Style>

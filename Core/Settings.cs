@@ -14,8 +14,10 @@ public sealed class Settings
     public string Folder { get; set; } = Environment.GetFolderPath(Environment.SpecialFolder.MyMusic);
     public bool AddCover { get; set; } = true;
     public bool Dark { get; set; } = WindowsUsesDark();
+
     /// <summary>Null follows Windows.</summary>
     public string? Language { get; set; }
+
     public double Width { get; set; } = 900;
     public double Height { get; set; } = 600;
 

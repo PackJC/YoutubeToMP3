@@ -15,7 +15,7 @@ public sealed class VideoListTests : IDisposable
     public VideoListTests()
     {
         settings = new Settings { Folder = folder.Path };
-        list = new VideoList(youtube, new Saver(youtube, Tools.Converter), settings);
+        list = new VideoList(youtube, new Saver(youtube, Tools.Converter), settings) { MostAtOnce = 3 };
     }
 
     public void Dispose() => folder.Dispose();
@@ -106,7 +106,7 @@ public sealed class VideoListTests : IDisposable
         youtube.Hang.Add(B);
         await AddAsync(A, B, C);
         var run = list.DownloadAllAsync();
-        await Tools.Until(() => Item(B).State == VideoState.Downloading, "second download");
+        await Tools.Until(() => (Item(A).State, Item(B).State) == (VideoState.Saved, VideoState.Downloading), "second download");
         Assert.Equal(("Downloading 2 of 3", "Stop", false), (list.StatusText, list.MainText, list.CanChangeSettings));
 
         list.Stop();
@@ -114,6 +114,31 @@ public sealed class VideoListTests : IDisposable
         Assert.Equal((VideoState.Saved, VideoState.Waiting, VideoState.Waiting), (Item(A).State, Item(B).State, Item(C).State));
         Assert.Equal([$"Title {A}.mp3"], folder.Names);
         Assert.Equal("Download all", list.MainText);
+    }
+
+    [Fact]
+    public async Task The_next_video_downloads_while_the_last_one_is_converted()
+    {
+        var seen = new List<(VideoState, VideoState, VideoState)>();
+        youtube.Starting = _ => seen.Add((Item(A).State, Item(B).State, Item(C).State));
+        await AddAsync(A, B, C);
+        await list.DownloadAllAsync();
+
+        Assert.Equal((VideoState.Converting, VideoState.Downloading, VideoState.Waiting), seen[1]);
+        Assert.All(seen, s => Assert.Single(new[] { s.Item1, s.Item2, s.Item3 }, state => state == VideoState.Downloading));
+        Assert.Equal([$"Title {A}.mp3", $"Title {B}.mp3", $"Title {C}.mp3"], folder.Names);
+        Assert.False(list.IsRunning);
+    }
+
+    [Fact]
+    public async Task Stopping_while_converting_leaves_no_files()
+    {
+        youtube.Hang.Add(B);
+        youtube.Starting = id => { if (id == B) list.Stop(); }; // A is being converted at this moment
+        await AddAsync(A, B);
+        await list.DownloadAllAsync();
+        Assert.Equal((VideoState.Waiting, VideoState.Waiting), (Item(A).State, Item(B).State));
+        Assert.Empty(folder.Names);
     }
 
     [Fact]

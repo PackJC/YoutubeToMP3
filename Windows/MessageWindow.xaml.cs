@@ -1,6 +1,8 @@
 using System.ComponentModel;
 using System.Windows;
 using System.Windows.Automation;
+using System.Windows.Controls;
+using System.Windows.Input;
 using YoutubeToMP3.Core;
 
 namespace YoutubeToMP3.Windows;
@@ -13,14 +15,14 @@ public partial class MessageWindow : AppWindow
         InitializeComponent();
         Title = Heading.Text = heading;
         Body.Text = body;
-        Yes.Content = yes;
-        No.Content = no;
+        YesButton.Content = yes;
+        NoButton.Content = no;
         if (no is null)
         {
-            No.Visibility = Visibility.Collapsed;
-            Yes.IsCancel = true;
+            NoButton.Visibility = Visibility.Collapsed;
+            YesButton.IsCancel = true;
         }
-        FocusOn(Yes);
+        FocusOn(YesButton);
     }
 
     /// <summary>Asks whether to stop the downloads, and shows how far they are.</summary>
@@ -31,13 +33,13 @@ public partial class MessageWindow : AppWindow
         Progress.Visibility = Visibility.Visible;
 
         // Stopping by accident loses work, so here the safe answer is the main button and the one Enter picks
-        (Yes.Style, No.Style) = (No.Style, Yes.Style);
-        No.Height = Yes.Height;
-        Yes.IsDefault = false;
-        No.IsDefault = true;
-        Buttons.Children.Remove(No);
-        Buttons.Children.Add(No);
-        FocusOn(No);
+        (YesButton.Style, NoButton.Style) = (NoButton.Style, YesButton.Style);
+        NoButton.Height = YesButton.Height;
+        YesButton.IsDefault = false;
+        NoButton.IsDefault = true;
+        Buttons.Children.Remove(NoButton);
+        Buttons.Children.Add(NoButton);
+        FocusOn(NoButton);
 
         // Nothing is left to ask once everything is saved
         PropertyChangedEventHandler closeWhenDone = (_, _) => { if (!running.IsRunning) Close(); };
@@ -58,9 +60,9 @@ public partial class MessageWindow : AppWindow
         return ShowDialog() == true;
     }
 
-    private void FocusOn(System.Windows.Controls.Button button)
+    private void FocusOn(Button button)
     {
-        System.Windows.Input.FocusManager.SetFocusedElement(this, button);
+        FocusManager.SetFocusedElement(this, button);
         AutomationProperties.SetHelpText(button, Body.Text); // read out together with the button
     }
 

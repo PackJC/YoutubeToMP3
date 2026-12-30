@@ -76,6 +76,7 @@ public partial class MainWindow : AppWindow
     }
 
     private void AddPlaylistClick(object sender, RoutedEventArgs e) => list.AddOfferedPlaylist();
+
     private void ClearClick(object sender, RoutedEventArgs e)
     {
         list.Clear();
@@ -99,7 +100,6 @@ public partial class MainWindow : AppWindow
         var item = (VideoItem)((FrameworkElement)sender).DataContext;
         MessageWindow.Show(this, item.StatusText, item.Problem ?? "", Texts.Of("Ok"));
     }
-
 
     private async void MainClick(object sender, RoutedEventArgs e)
     {
@@ -233,8 +233,7 @@ public partial class MainWindow : AppWindow
             return;
         }
         list.Clear();
-        list.Settings.Width = RestoreBounds is { IsEmpty: false } size ? size.Width : Width;
-        list.Settings.Height = RestoreBounds is { IsEmpty: false } same ? same.Height : Height;
+        if (!RestoreBounds.IsEmpty) (list.Settings.Width, list.Settings.Height) = (RestoreBounds.Width, RestoreBounds.Height); // not the maximized size
         list.Settings.Save();
     }
 }

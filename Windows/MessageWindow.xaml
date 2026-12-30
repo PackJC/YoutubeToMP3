@@ -27,8 +27,8 @@
         </Border>
         <Button HorizontalAlignment="Right" VerticalAlignment="Top" Style="{StaticResource CloseButton}" Click="CloseClick" AutomationProperties.Name="{local:Text Close}"><Path Style="{StaticResource Icon}" Data="{StaticResource IconClose}" /></Button>
         <StackPanel x:Name="Buttons" Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Right" Margin="28,20,28,22">
-            <Button x:Name="No" Style="{StaticResource LineButton}" Margin="10,0,0,0" IsCancel="True" />
-            <Button x:Name="Yes" Style="{StaticResource StrongButton}" Height="44" Margin="10,0,0,0" IsDefault="True" Click="YesClick" />
+            <Button x:Name="NoButton" Style="{StaticResource LineButton}" Margin="10,0,0,0" IsCancel="True" />
+            <Button x:Name="YesButton" Style="{StaticResource StrongButton}" Height="44" Margin="10,0,0,0" IsDefault="True" Click="YesClick" />
         </StackPanel>
     </Grid>
 </local:AppWindow>

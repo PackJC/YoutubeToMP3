@@ -1,8 +1,24 @@
-﻿*.suo
+# What Visual Studio, Rider and VS Code keep for themselves
+.vs/
+.vscode/
+.idea/
 *.user
-_ReSharper.*
-bin
-obj
-packages
-vs
-*.vs
+*.suo
+
+# What building, testing and publishing make, including the installer in bin/installer
+bin/
+obj/
+publish/
+packages/
+TestResults/
+*.trx
+*.coverage
+
+# Code-signing certificates must never be uploaded
+*.pfx
+*.p12
+
+# Windows and Mac
+Thumbs.db
+desktop.ini
+.DS_Store

@@ -8,7 +8,7 @@ namespace YoutubeToMP3.Windows;
 /// <summary>{local:Text SaveTo} in a window shows that text, and follows when the language is changed.</summary>
 public sealed class TextExtension(string key) : MarkupExtension
 {
-    public override object ProvideValue(IServiceProvider services) => To(key).ProvideValue(services);
+    public override object ProvideValue(IServiceProvider serviceProvider) => To(key).ProvideValue(serviceProvider);
 
     public static void Set(FrameworkElement element, DependencyProperty property, string key) => element.SetBinding(property, To(key));
 

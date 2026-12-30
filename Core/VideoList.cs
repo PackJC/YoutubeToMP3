@@ -15,8 +15,7 @@ public sealed class VideoList : INotifyPropertyChanged
     private readonly HashSet<string> addingPlaylists = [];
     private CancellationTokenSource listLife = new();
     private CancellationTokenSource? run;
-    private CancellationTokenSource? currentDownload;
-    private VideoItem? current;
+    private readonly Dictionary<VideoItem, CancellationTokenSource> saving = [];
     private Func<string>? notice; // not the text itself, so that it follows the language
     private string? offeredPlaylist;
 
@@ -29,6 +28,12 @@ public sealed class VideoList : INotifyPropertyChanged
     }
 
     public event PropertyChangedEventHandler? PropertyChanged;
+
+    /// <summary>
+    /// How many videos are worked on side by side. Only one of them is downloading, the others are being converted:
+    /// that takes several times longer, and uses one processor core each. Half of the cores stay free.
+    /// </summary>
+    internal int MostAtOnce { get; init; } = Math.Clamp(Environment.ProcessorCount / 2, 1, 4);
 
     public ObservableCollection<VideoItem> Items { get; } = [];
     public Settings Settings { get; }
@@ -89,7 +94,7 @@ public sealed class VideoList : INotifyPropertyChanged
         {
             if (notice is not null) return notice();
             int saved = Count(VideoState.Saved), failed = Count(VideoState.Failed);
-            if (IsRunning) return Texts.Of("DownloadingCount", Math.Min(saved + failed + 1, Items.Count), Items.Count);
+            if (IsRunning) return Texts.Of("DownloadingCount", Math.Min(saved + failed + Count(VideoState.Converting) + 1, Items.Count), Items.Count);
             if (addingPlaylists.Count > 0) return Texts.Of("ReadingPlaylist");
             if (Items.Count == 0) return Texts.Of("NothingYet");
             if (saved == Items.Count) return saved == 1 ? Texts.Of("SavedOne", FolderName) : Texts.Of("SavedAll", saved, FolderName);
@@ -133,14 +138,13 @@ public sealed class VideoList : INotifyPropertyChanged
     public void Remove(VideoItem item)
     {
         Items.Remove(item);
-        if (ReferenceEquals(item, current)) currentDownload?.Cancel();
+        if (saving.TryGetValue(item, out var cancel)) cancel.Cancel();
         Say((string?)null);
     }
 
     public void Clear()
     {
         run?.Cancel();
-        currentDownload?.Cancel();
         listLife.Cancel();
         listLife = new CancellationTokenSource();
         offeredPlaylist = null;
@@ -159,7 +163,6 @@ public sealed class VideoList : INotifyPropertyChanged
     public void Stop()
     {
         run?.Cancel();
-        currentDownload?.Cancel();
         Refresh();
     }
 
@@ -178,23 +181,26 @@ public sealed class VideoList : INotifyPropertyChanged
             else item.Wait();
         }
 
+        var saves = new List<Task>();
         try
         {
             while (!stop.IsCancellationRequested)
             {
-                if (Items.FirstOrDefault(i => i.State == VideoState.Waiting) is { } next)
+                saves.RemoveAll(s => s.IsCompleted);
+                if (saves.Count < MostAtOnce && Items.FirstOrDefault(i => i.State == VideoState.Waiting) is { } next)
                 {
-                    await SaveOneAsync(next, options, stop.Token);
+                    var downloaded = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+                    saves.Add(SaveOneAsync(next, options, downloaded, stop.Token));
+                    await downloaded.Task;
                 }
-                else if (Count(VideoState.Loading) > 0 || addingPlaylists.Count > 0)
+                else if (saves.Count > 0 || Count(VideoState.Loading) > 0 || addingPlaylists.Count > 0)
                 {
-                    await Task.Delay(100, stop.Token); // titles are still coming in
+                    // Looks again after a moment, because titles may still be coming in
+                    await Task.WhenAny([.. saves, Task.Delay(100, stop.Token)]);
                 }
                 else break;
             }
-        }
-        catch (OperationCanceledException)
-        {
+            await Task.WhenAll(saves);
         }
         finally
         {
@@ -203,18 +209,18 @@ public sealed class VideoList : INotifyPropertyChanged
         }
     }
 
-    private async Task SaveOneAsync(VideoItem item, SaveOptions options, CancellationToken stop)
+    /// <summary>Saves one video. <paramref name="downloaded"/> is set as soon as the next download may start.</summary>
+    private async Task SaveOneAsync(VideoItem item, SaveOptions options, TaskCompletionSource downloaded, CancellationToken stop)
     {
-        using var cancel = currentDownload = CancellationTokenSource.CreateLinkedTokenSource(stop);
-        current = item;
+        using var cancel = saving[item] = CancellationTokenSource.CreateLinkedTokenSource(stop);
         if (offeredPlaylist is null) notice = null;
         item.Download();
         Refresh();
         try
         {
             // Late progress reports can still arrive after the download is done, and must not move the bar back
-            var progress = new Progress<double>(p => { if (item.State == VideoState.Downloading && ReferenceEquals(item, current)) item.Progress = p; });
-            item.Save(options.Type, await saver.SaveAsync(item.Info!, options, progress, item.Convert, cancel.Token));
+            var progress = new Progress<double>(p => { if (item.State == VideoState.Downloading && saving.GetValueOrDefault(item) == cancel) item.Progress = p; });
+            item.Save(options.Type, await saver.SaveAsync(item.Info!, options, progress, Converting, cancel.Token));
         }
         catch (Exception) when (cancel.IsCancellationRequested)
         {
@@ -226,8 +232,15 @@ public sealed class VideoList : INotifyPropertyChanged
         }
         finally
         {
-            current = null;
-            currentDownload = null;
+            saving.Remove(item);
+            downloaded.TrySetResult();
+            Refresh();
+        }
+
+        void Converting()
+        {
+            item.Convert();
+            downloaded.TrySetResult();
             Refresh();
         }
     }

@@ -4,6 +4,9 @@ using System.Runtime.CompilerServices;
 using System.Text;
 using YoutubeToMP3.Core;
 
+// The app does everything on the thread of its window, so the tests run on one thread too
+[assembly: CollectionBehavior(MaxParallelThreads = 1)]
+
 namespace YoutubeToMP3.Tests;
 
 /// <summary>A folder that is deleted again after the test.</summary>
@@ -49,6 +52,7 @@ public sealed class FakeYouTube : IYouTube
     public Dictionary<string, Exception> DownloadFails { get; } = [];
     public HashSet<string> Hang { get; } = [];
     public List<string> Downloaded { get; } = [];
+    public Action<string>? Starting { get; set; }
     public List<string> Playlist { get; } = [];
     public byte[]? Cover { get; set; } = [0xFF, 0xD8, 0xFF, 0xE0, 1, 2, 3, 4];
 
@@ -69,6 +73,7 @@ public sealed class FakeYouTube : IYouTube
 
     public async Task<DownloadedSound> DownloadSoundAsync(string videoId, bool preferAac, string folder, IProgress<double> progress, CancellationToken ct)
     {
+        Starting?.Invoke(videoId);
         progress.Report(0.5);
         if (Hang.Contains(videoId)) await Task.Delay(Timeout.Infinite, ct);
         if (DownloadFails.TryGetValue(videoId, out var error)) throw error;

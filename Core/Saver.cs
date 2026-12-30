@@ -15,16 +15,18 @@ public sealed class Saver(IYouTube youtube, Converter converter)
         var work = Directory.CreateTempSubdirectory("YoutubeToMP3-").FullName;
         try
         {
+            // Fetched while the sound is downloading, so that it takes no extra time
+            var cover = options.AddCover && options.Type.CanHoldCover() ? youtube.GetCoverAsync(video.Id, ct) : null;
             var sound = await youtube.DownloadSoundAsync(video.Id, options.Type == FileType.M4a, work, progress, ct);
 
             converting();
             var finished = Path.Combine(work, "finished." + options.Type.Extension());
             await converter.ConvertAsync(sound.Path, finished, options.Type, sound.IsAac, ct);
 
-            if (options.AddCover && options.Type.CanHoldCover())
+            if (cover is not null)
             {
-                var cover = await youtube.GetCoverAsync(video.Id, ct);
-                await Task.Run(() => AddDetails(finished, video, cover), ct);
+                var picture = await cover;
+                await Task.Run(() => AddDetails(finished, video, picture), ct);
             }
 
             ct.ThrowIfCancellationRequested();
