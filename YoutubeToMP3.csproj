@@ -25,6 +25,7 @@
 
   <ItemGroup>
     <Resource Include="icon.ico" />
+    <Resource Include="Images\icon.png" />
     <Resource Include="Images\smoky-mountain-software.png" />
   </ItemGroup>
 

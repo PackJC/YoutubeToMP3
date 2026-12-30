@@ -22,8 +22,13 @@
         <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
         <Border Background="{DynamicResource Side}" Padding="28,26,28,24">
             <StackPanel>
-                <TextBlock Text="YouTube to MP3" FontFamily="Segoe UI Variable Display, Segoe UI" FontSize="24" FontWeight="Bold" />
-                <TextBlock x:Name="VersionLine" Margin="0,2,0,0" Foreground="{DynamicResource Quiet}" />
+                <DockPanel>
+                    <Image Source="/YoutubeToMP3;component/Images/icon.png" Width="56" Height="56" Margin="0,0,16,0" RenderOptions.BitmapScalingMode="HighQuality" />
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Text="YouTube to MP3" FontFamily="Segoe UI Variable Display, Segoe UI" FontSize="24" FontWeight="Bold" />
+                        <TextBlock x:Name="VersionLine" Margin="0,2,0,0" Foreground="{DynamicResource Quiet}" />
+                    </StackPanel>
+                </DockPanel>
                 <TextBlock Margin="0,14,0,0" LineHeight="21" TextWrapping="Wrap"
                            Text="Paste YouTube links or a playlist, and it saves the sound as MP3, M4A, OGG or WAV files in the folder you choose." />
             </StackPanel>

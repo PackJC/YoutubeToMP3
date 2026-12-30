@@ -4,6 +4,9 @@ Needs the .NET SDK and NSIS (https://nsis.sourceforge.io).
 
 To sign it, install a code-signing certificate in Windows and add its thumbprint:
   ... -File installer\build.ps1 -Certificate 0123ABCD...
+
+When releasing on GitHub, tag it with the plain version (2.0.0, not v2.0.0) and attach the installer
+as the first file. Version 1.0.0.1 can't find the update otherwise.
 #>
 param([string]$Certificate, [string]$Output)
 $ErrorActionPreference = 'Stop'
