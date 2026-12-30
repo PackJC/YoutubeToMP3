@@ -1,49 +1,42 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
     <TargetFramework>net10.0-windows</TargetFramework>
     <Nullable>enable</Nullable>
-    <UseWindowsForms>true</UseWindowsForms>
+    <UseWPF>true</UseWPF>
     <ImplicitUsings>enable</ImplicitUsings>
     <ApplicationIcon>icon.ico</ApplicationIcon>
-    <Version>1.0.0.2</Version>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <Version>2.0.0</Version>
     <Company>Smoky Mountain Software</Company>
     <Authors>Johnny Pack</Authors>
-    <Description>
-This Windows Forms application in C# allows users to download YouTube videos as MP3 files. Users can enter a YouTube URL, and upon clicking the download button, the app uses YoutubeExplode to fetch and download the video. A progress bar updates in real-time, showing the download progress. After downloading, the app converts the video to MP3 using MediaToolkit. Users choose the save location for the MP3 file via a SaveFileDialog. A completion notification pops up once the process is complete. This app provides a user-friendly way to convert YouTube videos into MP3s directly from the desktop.
-</Description>
-    <PackageIcon>icon.png</PackageIcon>
-    <Copyright>Smoky Mountain Software © 2024</Copyright>
+    <Product>YouTube to MP3</Product>
+    <AssemblyTitle>YouTube to MP3</AssemblyTitle>
+    <Description>Saves the sound from YouTube videos and playlists as MP3, M4A, OGG or WAV files.</Description>
+    <NeutralLanguage>en-US</NeutralLanguage>
+    <PackageProjectUrl>https://github.com/PackJC/YoutubeToMP3</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/PackJC/YoutubeToMP3</RepositoryUrl>
+    <PackageLicenseExpression>GPL-3.0-only</PackageLicenseExpression>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+    <Copyright>Smoky Mountain Software © 2024-2026</Copyright>
+    <DefaultItemExcludes>$(DefaultItemExcludes);tests\**</DefaultItemExcludes>
   </PropertyGroup>
 
   <ItemGroup>
-    <Content Include="icon.ico" />
+    <Resource Include="icon.ico" />
+    <Resource Include="Images\smoky-mountain-software.png" />
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="Concentus.Oggfile" Version="1.0.5" />
-    <PackageReference Include="MediaToolkit" Version="1.1.0.1" />
-    <PackageReference Include="NAudio" Version="2.2.1" />
-    <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
+    <InternalsVisibleTo Include="YoutubeToMP3.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Only used for the ffmpeg.exe packed inside it, see Core\Converter.cs -->
+    <PackageReference Include="MediaToolkit" Version="1.1.0.1" Aliases="MediaToolkitLibrary" NoWarn="NU1701" />
     <PackageReference Include="TagLibSharp" Version="2.3.0" />
-    <PackageReference Include="System.Configuration.ConfigurationManager" Version="8.0.1" />
     <PackageReference Include="YoutubeExplode" Version="6.6.3" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <Compile Update="Properties\Resources.Designer.cs">
-      <DesignTime>True</DesignTime>
-      <AutoGen>True</AutoGen>
-      <DependentUpon>Resources.resx</DependentUpon>
-    </Compile>
-  </ItemGroup>
-
-  <ItemGroup>
-    <EmbeddedResource Update="Properties\Resources.resx">
-      <Generator>ResXFileCodeGenerator</Generator>
-      <LastGenOutput>Resources.Designer.cs</LastGenOutput>
-    </EmbeddedResource>
   </ItemGroup>
 
 </Project>

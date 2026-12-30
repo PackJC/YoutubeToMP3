@@ -1,5 +1,57 @@
-# YoutubeToMP3
-![Animation-ezgif com-optimize](https://github.com/PackJC/YoutubeToMP3/assets/34726562/36668668-4018-4bb1-ae6f-f3f7263c70a2)
+# YouTube to MP3
 
- 
- This Windows Forms application in C# allows users to download YouTube videos as MP3 files. Users can enter a YouTube URL, and upon clicking the download button, the app uses YoutubeExplode to fetch and download the video. A progress bar updates in real-time, showing the download progress. After downloading, the app converts the video to MP3 using MediaToolkit. Users choose the save location for the MP3 file via a SaveFileDialog. A completion notification pops up once the process is complete. This app provides a user-friendly way to convert YouTube videos into MP3s directly from the desktop.
+Saves the sound from YouTube videos and playlists as MP3, M4A, OGG or WAV files. For Windows.
+
+![The app downloading a list of videos](docs/screenshot.png)
+
+## What it does
+
+- Paste one link, several at once, or a whole playlist
+- Four file types:
+  - **MP3** plays on anything
+  - **M4A** is the fastest, because nothing needs converting
+  - **OGG** is for games and mods
+  - **WAV** is for editing, and makes big files
+- Choose the folder once and everything is saved there. A file that is already there is never replaced
+- Puts the cover, title and channel inside MP3 and M4A files
+- Shows the progress of every video, and stops when you tell it to
+- Light and dark mode
+
+## Installing and removing it
+
+Run `YoutubeToMP3-Setup-2.0.0.exe`. It installs for you alone, so it doesn't ask for administrator rights. To remove it, open Settings > Apps > Installed apps, or the Control Panel. Your saved music stays.
+
+## How to use it
+
+1. Copy a YouTube link and press Ctrl+V in the app.
+2. Pick a file type on the left.
+3. Press **Download all**.
+
+Only download what you have the right to.
+
+## Building it
+
+You need the [.NET 10 SDK](https://dotnet.microsoft.com/download) or a newer one.
+
+```
+dotnet build
+dotnet test tests --filter "Category!=Live"
+```
+
+`dotnet test tests --filter Category=Live` downloads a real video in every file type. Run it when downloads stop working, to see whether YouTube has changed something.
+
+To make the installer, get [NSIS](https://nsis.sourceforge.io) and run:
+
+```
+powershell -ExecutionPolicy Bypass -File installer\build.ps1
+```
+
+It ends up in `bin\installer`. Add `-Certificate <thumbprint>` to sign it with a code-signing certificate that is installed in Windows.
+
+## Built with
+
+[YoutubeExplode](https://github.com/Tyrrrz/YoutubeExplode), [FFmpeg](https://ffmpeg.org) through [MediaToolkit](https://github.com/AydinAdn/MediaToolkit), and [TagLib#](https://github.com/mono/taglib-sharp).
+
+## License
+
+[GPL-3.0](LICENSE)

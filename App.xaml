@@ -1,0 +1,14 @@
+<Application x:Class="YoutubeToMP3.App"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             ShutdownMode="OnMainWindowClose">
+    <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <!-- The first one is swapped for Dark.xaml in dark mode, see App.UseDark -->
+                <ResourceDictionary Source="/YoutubeToMP3;component/Themes/Light.xaml" />
+                <ResourceDictionary Source="/YoutubeToMP3;component/Themes/Styles.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </Application.Resources>
+</Application>

@@ -1,0 +1,22 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <SolidColorBrush x:Key="Ground" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="Side" Color="#F1F3F6" />
+    <SolidColorBrush x:Key="Ink" Color="#14161A" />
+    <SolidColorBrush x:Key="Quiet" Color="#565D68" />
+    <SolidColorBrush x:Key="Ring" Color="#C9CED6" />
+    <SolidColorBrush x:Key="Picked" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="FieldLine" Color="#868D98" />
+    <SolidColorBrush x:Key="Bar" Color="#1766D6" />
+    <SolidColorBrush x:Key="BarTrack" Color="#B3FFFFFF" />
+    <SolidColorBrush x:Key="Link" Color="#0B57C2" />
+    <SolidColorBrush x:Key="Good" Color="#14663A" />
+    <SolidColorBrush x:Key="Bad" Color="#A1271B" />
+    <SolidColorBrush x:Key="Hover" Color="#E3E6EB" />
+    <SolidColorBrush x:Key="Pressed" Color="#D3D8DF" />
+    <SolidColorBrush x:Key="Strong" Color="#14161A" />
+    <SolidColorBrush x:Key="StrongHover" Color="#343943" />
+    <SolidColorBrush x:Key="OnStrong" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="Empty" Color="#E6E9EE" />
+    <SolidColorBrush x:Key="SwitchOff" Color="#6B727D" />
+    <SolidColorBrush x:Key="Brand" Color="#0F3233" />
+</ResourceDictionary>
