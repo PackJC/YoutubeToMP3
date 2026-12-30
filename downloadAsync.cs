@@ -7,7 +7,31 @@ namespace YoutubeToMP3
 {
     public class Downloads
     {
-        private readonly YoutubeClient youtube = new YoutubeClient();
+        private YoutubeClient youtube = CreateClient();
+
+        // Each client gets its own connection that keeps no cookies, so YouTube sees a new visitor
+        private static YoutubeClient CreateClient()
+        {
+            return new YoutubeClient(new HttpClient(new HttpClientHandler { UseCookies = false }));
+        }
+
+        // YouTube rejects some visitors at random and then answers 403 (Forbidden) to all of their downloads.
+        // Trying again as the same visitor never helps, so start over as a new one.
+        private async Task<StreamManifest> GetManifestAsync(YoutubeExplode.Videos.VideoId videoId)
+        {
+            const int maxAttempts = 4;
+            for (int attempt = 1; ; attempt++)
+            {
+                try
+                {
+                    return await youtube.Videos.Streams.GetManifestAsync(videoId);
+                }
+                catch (HttpRequestException ex) when (ex.StatusCode == System.Net.HttpStatusCode.Forbidden && attempt < maxAttempts)
+                {
+                    youtube = CreateClient();
+                }
+            }
+        }
 
         // Returns true if the file was downloaded and converted successfully
         public async Task<bool> DownloadAsync(string url, ProgressBar progress, string fileType, bool showCompletionMessage = true)
@@ -53,7 +77,7 @@ namespace YoutubeToMP3
                 }
 
                 // YouTube no longer serves muxed (audio + video) streams for most videos, so grab the best audio-only stream
-                var streamManifest = await youtube.Videos.Streams.GetManifestAsync(videoId.Value);
+                var streamManifest = await GetManifestAsync(videoId.Value);
                 var streamInfo = streamManifest.GetAudioOnlyStreams().GetWithHighestBitrate();
 
                 // Temporarily download the audio
