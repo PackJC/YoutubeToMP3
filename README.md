@@ -19,7 +19,7 @@ Saves the sound from YouTube videos and playlists as MP3, M4A, OGG or WAV files.
 
 ## Installing and removing it
 
-Run `YoutubeToMP3-Setup-2.0.0.exe`. It installs for you alone, so it doesn't ask for administrator rights. To remove it, open Settings > Apps > Installed apps, or the Control Panel. Your saved music stays.
+Download the installer from the [latest release](https://github.com/PackJC/YoutubeToMP3/releases/latest) and run it. It installs for you alone, so it doesn't ask for administrator rights. To remove it, open Settings > Apps > Installed apps, or the Control Panel. Your saved music stays.
 
 ## How to use it
 
